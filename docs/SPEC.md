@@ -1,141 +1,139 @@
-# weft Specification
+## 3. JSONL Record Format
 
-**Version:** 0.1  
-**Status:** Initial Draft
+The initial JSONL format uses one JSON object per line.
 
-## 1. Purpose
+Each record must contain a `record_type` field identifying its type.
 
-This document defines the initial data model and interoperability principles of weft.
-
-weft aims to provide a common data representation for humanoid robot teleoperation datasets, independent of robot manufacturers and source formats.
-
-The initial specification focuses on a minimal, practical data interchange foundation.
-
-## 2. Core Data Model
-
-The initial data model consists of four primary components.
-
-| Component | Description |
-|---|---|
-| Dataset | A collection of recorded data |
-| Episode | A single recording session or continuous task segment |
-| Stream | A logical sequence of recorded data |
-| Observation | An individual recorded data sample |
-
-The general hierarchy is:
-
-```text
-Dataset
-  └── Episode
-       └── Stream
-            └── Observation
-```
-
-## 3. Data Representation
-
-The initial input format is JSONL (JSON Lines).
-
-Each line represents one typed record.
-
-The `record_type` field identifies the record type.
-
-Initial record types:
+The four supported record types are:
 
 - `dataset`
 - `episode`
 - `stream`
 - `observation`
 
-Records must contain the identifiers needed to associate them with their parent Dataset, Episode, or Stream.
+### 3.1 Dataset Record
 
-The exact required fields and validation rules will be defined by the v0.1 JSON Schemas.
+Defines the dataset.
 
-## 4. Time Representation
+```json
+{
+  "record_type": "dataset",
+  "dataset_id": "dataset_001",
+  "schema_version": "0.1",
+  "name": "Example Teleoperation Dataset"
+}
+```
 
-Timestamps must preserve their original time information.
+Required fields:
 
-The initial timestamp representation uses:
+- `record_type`
+- `dataset_id`
+- `schema_version`
 
-- `time_ns`: Timestamp in nanoseconds, represented as a decimal string.
-- `time_scale`: Time scale or time basis.
-- `clock_domain_id`: Identifier of the clock domain.
-- `clock_origin_id`: Identifier of the clock origin.
-- `uncertainty_ns`: Optional timestamp uncertainty in nanoseconds.
+### 3.2 Episode Record
 
-Supported time scales:
+Defines a recording session belonging to a Dataset.
 
-- UTC
-- TAI
-- MONOTONIC
-- SOURCE_DEFINED
+```json
+{
+  "record_type": "episode",
+  "dataset_id": "dataset_001",
+  "episode_id": "episode_001",
+  "name": "Example Episode"
+}
+```
 
-Original timestamps must not be silently modified during conversion.
+Required fields:
 
-## 5. Units and Coordinate Frames
+- `record_type`
+- `dataset_id`
+- `episode_id`
 
-Measurements should include explicit units.
+### 3.3 Stream Record
 
-Coordinate-dependent data should identify its coordinate frame.
+Defines a logical data stream belonging to an Episode.
 
-SI units are preferred where applicable.
+```json
+{
+  "record_type": "stream",
+  "dataset_id": "dataset_001",
+  "episode_id": "episode_001",
+  "stream_id": "joint_position",
+  "stream_type": "joint_position",
+  "unit": "rad"
+}
+```
 
-The initial version does not define a complete coordinate transformation system.
+Required fields:
 
-## 6. Data Integrity
+- `record_type`
+- `dataset_id`
+- `episode_id`
+- `stream_id`
+- `stream_type`
 
-The data model must distinguish between:
+`unit` is optional and should be provided when applicable.
 
-- Measured values
-- Invalid values
-- Missing values
-- Derived values
+### 3.4 Observation Record
 
-Missing or invalid information must not be silently represented as valid measurements.
+Defines an individual data sample belonging to a Stream.
 
-Source information should be preserved wherever possible.
+```json
+{
+  "record_type": "observation",
+  "dataset_id": "dataset_001",
+  "episode_id": "episode_001",
+  "stream_id": "joint_position",
+  "observation_id": "obs_001",
+  "timestamp": {
+    "time_ns": "1000000000",
+    "time_scale": "MONOTONIC",
+    "clock_domain_id": "robot_clock",
+    "clock_origin_id": "recording_start"
+  },
+  "data": {
+    "joint_1": 0.52,
+    "joint_2": -0.31
+  }
+}
+```
 
-## 7. weftdir
+Required fields:
 
-`weftdir` is the reference directory-based output format for the initial implementation.
+- `record_type`
+- `dataset_id`
+- `episode_id`
+- `stream_id`
+- `observation_id`
+- `timestamp`
+- `data`
 
-It provides a practical way to store and exchange datasets using the weft canonical data model.
+### 3.5 Record Ordering
 
-The reference implementation will define its initial directory structure and file organization.
+For the initial JSONL implementation, records must appear in the following order:
 
-## 8. Validation
+1. Dataset record
+2. Episode records
+3. Stream records
+4. Observation records
 
-The initial validator checks:
+A parent record must appear before any record referencing it.
 
-- Record structure
-- Required fields
-- Identifier consistency
-- Timestamp validity
-- Basic temporal consistency
-- Data type and payload validity
+Observations belonging to different streams may be interleaved.
 
-Validation results should report detected problems rather than silently modifying the source data.
+### 3.6 Identifier Rules
 
-## 9. Initial Scope and Limitations
+Identifiers must be unique within their respective scopes.
 
-Version 0.1 focuses on:
+- `dataset_id`: Unique within the dataset.
+- `episode_id`: Unique within its Dataset.
+- `stream_id`: Unique within its Episode.
+- `observation_id`: Unique within its Stream.
 
-- JSONL input
-- Canonical Data Model
-- weftdir output
-- Basic validation
+Every child record must reference an existing parent.
 
-The following are outside the initial implementation scope:
+### 3.7 Data Preservation
 
-- Advanced clock synchronization and mapping
-- Coordinate transformation systems
-- Full action lifecycle representation
-- Advanced interpolation and resampling
-- Large-scale distributed storage
+Readers must preserve the original observation values and timestamp information.
 
-These may be addressed in future versions.
-
-## 10. Versioning
-
-The specification will evolve incrementally.
-
-Changes to the canonical data model and record structure should be documented and versioned to maintain interoperability.
+Unsupported fields should not be silently discarded. Where preservation is not possible, the conversion process must report the limitation.
