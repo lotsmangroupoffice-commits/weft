@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://weft.dev/schemas/stream.schema.json",
+  "title": "weft Stream Record",
+  "description": "Defines a weft Stream record.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_type",
+    "dataset_id",
+    "episode_id",
+    "stream_id",
+    "stream_type"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "stream"
+    },
+    "dataset_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "episode_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stream_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stream_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "unit": {
+      "type": "string"
+    }
+  }
+}
