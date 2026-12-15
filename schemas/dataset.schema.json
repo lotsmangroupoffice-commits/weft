@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://weft.dev/schemas/dataset.schema.json",
+  "title": "weft Dataset Record",
+  "description": "Defines a weft Dataset record.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_type",
+    "dataset_id",
+    "schema_version"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "dataset"
+    },
+    "dataset_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "0.1"
+    },
+    "name": {
+      "type": "string"
+    }
+  }
+}
