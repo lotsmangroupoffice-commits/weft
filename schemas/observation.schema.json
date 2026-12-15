@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://weft.dev/schemas/observation.schema.json",
+  "title": "weft Observation Record",
+  "description": "Defines a weft Observation record.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_type",
+    "dataset_id",
+    "episode_id",
+    "stream_id",
+    "observation_id",
+    "timestamp",
+    "data"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "observation"
+    },
+    "dataset_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "episode_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stream_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "observation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timestamp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "time_ns",
+        "time_scale",
+        "clock_domain_id",
+        "clock_origin_id"
+      ],
+      "properties": {
+        "time_ns": {
+          "type": "string",
+          "pattern": "^-?[0-9]+$"
+        },
+        "time_scale": {
+          "enum": [
+            "UTC",
+            "TAI",
+            "MONOTONIC",
+            "SOURCE_DEFINED"
+          ]
+        },
+        "clock_domain_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "clock_origin_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uncertainty_ns": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "data": {
+      "type": "object"
+    }
+  }
+}
