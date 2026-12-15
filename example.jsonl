@@ -1,0 +1,5 @@
+{"record_type":"dataset","dataset_id":"demo_dataset","schema_version":"0.1","name":"weft Demo Dataset"}
+{"record_type":"episode","dataset_id":"demo_dataset","episode_id":"episode_001","name":"Demo Episode"}
+{"record_type":"stream","dataset_id":"demo_dataset","episode_id":"episode_001","stream_id":"joint_position","stream_type":"joint_state","unit":"rad"}
+{"record_type":"observation","dataset_id":"demo_dataset","episode_id":"episode_001","stream_id":"joint_position","observation_id":"obs_001","timestamp":{"time_ns":"1000000000","time_scale":"SOURCE_DEFINED","clock_domain_id":"robot_clock","clock_origin_id":"episode_start"},"data":{"joint_name":"shoulder_joint","position":0.25}}
+{"record_type":"observation","dataset_id":"demo_dataset","episode_id":"episode_001","stream_id":"joint_position","observation_id":"obs_002","timestamp":{"time_ns":"1100000000","time_scale":"SOURCE_DEFINED","clock_domain_id":"robot_clock","clock_origin_id":"episode_start"},"data":{"joint_name":"shoulder_joint","position":0.30}}
